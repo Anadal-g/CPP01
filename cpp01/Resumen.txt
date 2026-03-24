@@ -1,0 +1,1156 @@
+ex00
+
+Explicación de ex00
+ex00 es un ejercicio diseñado para enseñar la diferencia entre asignación de memoria en STACK vs HEAP en C++.
+
+¿Qué hace?
+Crea una clase Zombie que representa un zombie con un nombre. El objetivo principal es entender dos formas de crear objetos:
+
+1. STACK allocation (randomChump):
+Crea un zombie en la pila (stack)
+La memoria se libera automáticamente cuando sale del scope
+El destructor se llama solo
+No necesitas hacer delete
+
+2. HEAP allocation (newZombie):
+Crea un zombie en el montón (heap)
+Retorna un puntero al objeto
+TÚ ERES RESPONSABLE de liberar la memoria con delete
+Si no haces delete, hay memory leak
+Funcionalidades principales:
+announce(): El zombie dice su nombre y hace un ruido ("BraiiiiiiinnnzzzZ...")
+Constructor: Inicializa el zombie con un nombre
+Destructor: Imprime un mensaje cuando el zombie es destruido (para ver cuándo se libera memoria)
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 1: randomChump("Alice") - STACK allocation             │
+├─────────────────────────────────────────────────────────────┤
+│ 1.1 → Entra a randomChump()                                 │
+│ 1.2 → new no se usa, crea en STACK                          │
+│ 1.3 → Constructor se ejecuta: name = "Alice"                │
+│ 1.4 → announce() se llama: "Alice: BraiiiiiiinnnzzzZ..."    │
+│ 1.5 → Función termina                                       │
+│ 1.6 → Destructor automático: "Alice is destroyed"           │
+│ 1.7 → Memoria liberada automáticamente                      │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 2: newZombie("Bob") - HEAP allocation                  │
+├─────────────────────────────────────────────────────────────┤
+│ 2.1 → Llama newZombie("Bob")                                │
+│ 2.2 → 'new' crea en HEAP                                    │
+│ 2.3 → Constructor se ejecuta: name = "Bob"                  │
+│ 2.4 → Retorna puntero (dirección en memoria)                │
+│ 2.5 → zombie1 almacena ese puntero                          │
+│ 2.6 → zombie1->announce() se llama                          │
+│       "Bob: BraiiiiiiinnnzzzZ..."                           │
+│ 2.7 → delete zombie1                                        │
+│ 2.8 → Destructor se ejecuta: "Bob is destroyed"             │
+│ 2.9 → Memoria liberada manualmente                          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 3: Múltiples zombies en HEAP                           │
+├─────────────────────────────────────────────────────────────┤
+│ 3.1 → newZombie("Charlie")                                  │
+│       Constructor: name = "Charlie"                          │
+│       zombie2 apunta a "Charlie" en HEAP                    │
+│                                                             │
+│ 3.2 → newZombie("David")                                    │
+│       Constructor: name = "David"                            │
+│       zombie3 apunta a "David" en HEAP                      │
+│                                                             │
+│ 3.3 → zombie2->announce()                                   │
+│       "Charlie: BraiiiiiiinnnzzzZ..."                       │
+│                                                             │
+│ 3.4 → zombie3->announce()                                   │
+│       "David: BraiiiiiiinnnzzzZ..."                         │
+│                                                             │
+│ 3.5 → delete zombie2                                        │
+│       Destructor: "Charlie is destroyed"                    │
+│                                                             │
+│ 3.6 → delete zombie3                                        │
+│       Destructor: "David is destroyed"                      │
+│                                                             │
+│ 3.7 → Ambos objetos fueron liberados                        │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 4: Fin del programa                                    │
+├─────────────────────────────────────────────────────────────┤
+│ 4.1 → "Program ended" se imprime                            │
+│ 4.2 → return (0)                                            │
+│ 4.3 → El programa termina exitosamente                      │
+└─────────────────────────────────────────────────────────────┘
+
+ex01
+
+Explicación de ex01
+ex01 enseña cómo crear y gestionar un ARRAY de objetos en el HEAP.
+
+¿Qué hace?
+Crea una horda de N zombies en una única asignación de memoria, los inicializa todos con el mismo nombre y permite personalizarlos.
+
+Conceptos principales:
+• new[] para arrays en HEAP
+• delete[] para liberar arrays
+• Loop para inicializar múltiples objetos
+• Gestión eficiente de memoria
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 1: zombieHorde(5, "Zombie") - ARRAY en HEAP            │
+├─────────────────────────────────────────────────────────────┤
+│ 1.1 → Entra a zombieHorde(5, "Zombie")                      │
+│ 1.2 → new Zombie[5] crea 5 zombies en HEAP en una sola      │
+│       asignación de memoria (bloque contiguo)               │
+│ 1.3 → Constructor sin parámetros se ejecuta 5 veces         │
+│       Todos empiezan con name = "" (vacío)                  │
+│ 1.4 → Loop: for (int i = 0; i < 5; i++)                    │
+│ 1.5 → horde[0].setName("Zombie")                            │
+│       horde[1].setName("Zombie")                            │
+│       horde[2].setName("Zombie")                            │
+│       horde[3].setName("Zombie")                            │
+│       horde[4].setName("Zombie")                            │
+│ 1.6 → Retorna puntero horde (apunta a horde[0])            │
+│ 1.7 → Función termina                                       │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 2: Personalizar nombres - setName()                    │
+├─────────────────────────────────────────────────────────────┤
+│ 2.1 → horde[0].setName("Alice")                             │
+│       name de horde[0] = "Alice"                            │
+│ 2.2 → horde[1].setName("Bob")                               │
+│       name de horde[1] = "Bob"                              │
+│ 2.3 → horde[2].setName("Charlie")                           │
+│       name de horde[2] = "Charlie"                          │
+│ 2.4 → horde[3].setName("David")                             │
+│       name de horde[3] = "David"                            │
+│ 2.5 → horde[4].setName("Eve")                               │
+│       name de horde[4] = "Eve"                              │
+│                                                             │
+│ Estado actual en HEAP:                                      │
+│ [Alice | Bob | Charlie | David | Eve]                       │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 3: Llamar announce() en cada zombie                    │
+├─────────────────────────────────────────────────────────────┤
+│ 3.1 → Loop: for (int i = 0; i < 5; i++)                    │
+│           horde[i].announce()                               │
+│                                                             │
+│ 3.2 → horde[0].announce()                                   │
+│       "Alice: BraiiiiiiinnnzzzZ..."                         │
+│                                                             │
+│ 3.3 → horde[1].announce()                                   │
+│       "Bob: BraiiiiiiinnnzzzZ..."                           │
+│                                                             │
+│ 3.4 → horde[2].announce()                                   │
+│       "Charlie: BraiiiiiiinnnzzzZ..."                       │
+│                                                             │
+│ 3.5 → horde[3].announce()                                   │
+│       "David: BraiiiiiiinnnzzzZ..."                         │
+│                                                             │
+│ 3.6 → horde[4].announce()                                   │
+│       "Eve: BraiiiiiiinnnzzzZ..."                           │
+│                                                             │
+│ Todos los zombies se han anunciado                          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 4: Liberar toda la horda - delete[]                    │
+├─────────────────────────────────────────────────────────────┤
+│ 4.1 → delete[] horde ⚠️  ¡IMPORTANTE: delete[], not delete! │
+│                                                             │
+│ 4.2 → Los destructores se llaman en orden para cada zombie: │
+│       ~Zombie() para horde[0]: "Alice is destroyed"         │
+│       ~Zombie() para horde[1]: "Bob is destroyed"           │
+│       ~Zombie() para horde[2]: "Charlie is destroyed"       │
+│       ~Zombie() para horde[3]: "David is destroyed"         │
+│       ~Zombie() para horde[4]: "Eve is destroyed"           │
+│                                                             │
+│ 4.3 → Toda la memoria del bloque se libera al mismo tiempo  │
+│       (una sola asignación = una sola liberación)           │
+│                                                             │
+│ 4.4 → El puntero horde ahora es INVÁLIDO                    │
+│       NO PUEDES USARLO DESPUÉS DE delete[]                  │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 5: Fin del programa                                    │
+├─────────────────────────────────────────────────────────────┤
+│ 5.1 → "Program ended" se imprime                            │
+│ 5.2 → return (0)                                            │
+│ 5.3 → El programa termina exitosamente                      │
+│ 5.4 → ✅ Sin memory leaks                                   │
+└─────────────────────────────────────────────────────────────┘
+
+COMPARACIÓN: ex00 vs ex01
+
+┌───────────────────────────────────────────────────────────────┐
+│  CARACTERÍSTICA      │      EX00          │      EX01         │
+├───────────────────────────────────────────────────────────────┤
+│  Zombies            │  1 a la vez        │  N zombies juntos  │
+│  Asignación         │  new Zombie()      │  new Zombie[N]     │
+│  Liberación         │  delete zombie     │  delete[] horde    │
+│  Inicialización     │  Parámetro ctor    │  setName() loop    │
+│  Caso de uso        │  Zombie individual │  Horda completa    │
+│  Eficiencia         │  Puede haber gaps  │  Bloque contiguo ✓ │
+│  Complejidad        │  Baja              │  Media             │
+└───────────────────────────────────────────────────────────────┘
+
+ex02
+
+Explicación de ex02
+ex02 enseña las diferencias fundamentales entre PUNTEROS y REFERENCIAS.
+
+¿Qué hace?
+Crea una variable string, un puntero a esa variable y una referencia a esa variable. 
+Luego imprime las direcciones de memoria y los valores para demostrar que todos apuntan 
+al mismo lugar en memoria pero con sintaxis diferente.
+
+Conceptos principales:
+• Punteros: variables que almacenan direcciones de memoria
+• Referencias: alias/apodos de una variable existente
+• Operador &: obtiene la dirección de una variable
+• Operador *: desreferencia un puntero (accede al valor)
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 1: Declaración e inicialización                        │
+├─────────────────────────────────────────────────────────────┤
+│ 1.1 → std::string str = "HI THIS IS BRAIN";                 │
+│       Se crea una variable string en STACK                  │
+│       Dirección: 0x7fff5fbff8c0 (ejemplo)                   │
+│       Valor: "HI THIS IS BRAIN"                             │
+│                                                             │
+│ 1.2 → std::string* stringPTR = &str;                        │
+│       Se crea un PUNTERO que almacena la dirección de str   │
+│       stringPTR = 0x7fff5fbff8c0 (la dirección)             │
+│       sintaxis: &str = "obtén la dirección de str"          │
+│                                                             │
+│ 1.3 → std::string& stringREF = str;                         │
+│       Se crea una REFERENCIA (alias) a str                  │
+│       stringREF ahora es otro nombre para str               │
+│       No almacena una dirección, es la variable misma       │
+│       sintaxis: solo se asigna una vez, no puede cambiar    │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 2: Visualización en memoria                            │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ STACK:                                                      │
+│ ┌─────────────────────────────────────────────────────────┐ │
+│ │ str:         "HI THIS IS BRAIN"      [0x7fff5fbff8c0] │ │
+│ │ stringPTR:   0x7fff5fbff8c0         [0x7fff5fbff8d0] │ │
+│ │ stringREF:   ALIAS → str              (sin dirección)   │ │
+│ └─────────────────────────────────────────────────────────┘ │
+│                                                             │
+│ Diferencia clave:                                           │
+│ • str y stringREF = MISMO OBJETO                            │
+│ • stringPTR = CONTIENE LA DIRECCIÓN del objeto              │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 3: Imprimir direcciones de memoria                     │
+├─────────────────────────────────────────────────────────────┤
+│ 3.1 → std::cout << &str << std::endl;                       │
+│       & obtiene la dirección de str                         │
+│       Output: 0x7fff5fbff8c0                                │
+│                                                             │
+│ 3.2 → std::cout << stringPTR << std::endl;                  │
+│       El puntero ya contiene la dirección                   │
+│       Output: 0x7fff5fbff8c0                                │
+│       ✅ IGUALES: ambos apuntan a str                       │
+│                                                             │
+│ 3.3 → std::cout << &stringREF << std::endl;                 │
+│       & obtiene la dirección de la referencia               │
+│       (que es la dirección de str)                          │
+│       Output: 0x7fff5fbff8c0                                │
+│       ✅ IGUALES: la referencia apunta a str                │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 4: Imprimir valores                                    │
+├─────────────────────────────────────────────────────────────┤
+│ 4.1 → std::cout << str << std::endl;                        │
+│       Acceso directo a la variable                          │
+│       Output: HI THIS IS BRAIN                              │
+│                                                             │
+│ 4.2 → std::cout << *stringPTR << std::endl;                 │
+│       * desreferencia el puntero                            │
+│       (accede al valor en la dirección almacenada)          │
+│       Output: HI THIS IS BRAIN                              │
+│       ✅ IGUALES: ambos acceden al mismo valor              │
+│                                                             │
+│ 4.3 → std::cout << stringREF << std::endl;                  │
+│       La referencia se usa como una variable normal         │
+│       (sin * porque ya es un alias)                         │
+│       Output: HI THIS IS BRAIN                              │
+│       ✅ IGUALES: la referencia es str                      │
+└─────────────────────────────────────────────────────────────┘
+
+COMPARACIÓN: Puntero vs Referencia
+
+┌─────────────────────────────────────────────────────────┐
+│  ASPECTO              │  PUNTERO      │  REFERENCIA    │
+├─────────────────────────────────────────────────────────┤
+│  Sintaxis declaración │  tipo* ptr    │  tipo& ref     │
+│  Almacena             │  Dirección    │  (Alias)       │
+│  Desreferenciar       │  *ptr         │  ref (normal)  │
+│  Puede ser NULL       │  Sí ❌        │  No ✅         │
+│  Puede cambiar apunta │  Sí           │  No            │
+│  Requiere delete      │  Sí (new)     │  No            │
+│  Casos de uso         │  Dinámicos    │  Parámetros    │
+│  Tamaño en memoria    │  4-8 bytes    │  0 bytes*      │
+└─────────────────────────────────────────────────────────┘
+* Una referencia es un alias, no ocupa espacio adicional
+
+DIAGRAMA: Cómo funciona cada uno
+
+┌─────────────────────────────────┐
+│  str = "HI THIS IS BRAIN"       │
+│  Dirección: 0x7fff5fbff8c0     │
+└─────────────────────────────────┘
+         ↑                    ↑
+         │                    │
+    REFERENCIA           PUNTERO
+    stringREF            stringPTR
+    (alias directo)      (almacena dirección)
+         │                    │
+         └────────┬───────────┘
+              (misma ubicación)
+
+ACCESO:
+• str           → valor directo
+• stringREF     → valor directo (es str)
+• *stringPTR    → desreferenciar → valor
+• &str          → 0x7fff5fbff8c0
+• stringPTR     → 0x7fff5fbff8c0
+• &stringREF    → 0x7fff5fbff8c0
+
+┌─────────────────────────────────────────────────────────┐
+│ REGLA DE ORO                                            │
+├─────────────────────────────────────────────────────────┤
+│ PUNTERO (&):                                            │
+│   type* p = &variable;  // & obtiene dirección         │
+│   cout << *p;           // * accede al valor           │
+│                                                         │
+│ REFERENCIA (&):                                         │
+│   type& r = variable;   // inicializa en declaración   │
+│   cout << r;            // directo, sin *              │
+│                                                         │
+│ DIRECCIONES:                                            │
+│   &variable  = dirección de variable                    │
+│   &reference = dirección del original (== &variable)   │
+│   pointer    = ya contiene la dirección                │
+└─────────────────────────────────────────────────────────┘
+
+ex03
+
+Explicación de ex03
+ex03 enseña cuándo usar REFERENCIAS vs PUNTEROS a través de ejemplos prácticos.
+
+¿Qué hace?
+Implementa un sistema donde dos clases (HumanA y HumanB) tienen armas de formas diferentes:
+- HumanA usa una REFERENCIA a Weapon (siempre tiene arma)
+- HumanB usa un PUNTERO a Weapon (puede no tener arma)
+
+Conceptos principales:
+• Weapon: clase con atributo privado, getter y setter
+• HumanA: utiliza referencias (más seguro, menos flexible)
+• HumanB: utiliza punteros (más flexible, requiere validación)
+• Por qué usar referencia vs puntero
+
+┌─────────────────────────────────────────────────────────────┐
+│ CLASE Weapon                                                │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ Atributos:                                                  │
+│ • private: std::string type                                 │
+│                                                             │
+│ Constructor:                                                │
+│ • Weapon(std::string type) : type(type) {}                  │
+│                                                             │
+│ Métodos:                                                    │
+│ • const std::string& getType(void) const                    │
+│   Retorna REFERENCIA CONSTANTE al tipo                      │
+│   No permite modificar, evita copiar el string              │
+│                                                             │
+│ • void setType(std::string newType)                         │
+│   Modifica el tipo del arma                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ HUMANIA - REFERENCIA AL ARMA                                │
+├─────────────────────────────────────────────────────────────┤
+│ class HumanA {                                              │
+│   private:                                                  │
+│     std::string name;                                       │
+│     Weapon& weapon;  // ⭐ REFERENCIA                        │
+│ };                                                          │
+│                                                             │
+│ Constructor:                                                │
+│ HumanA::HumanA(std::string name, Weapon& weapon)            │
+│   : name(name), weapon(weapon)                              │
+│ {                                                           │
+│   // Debe inicializarse en constructor                      │
+│ }                                                           │
+│                                                             │
+│ attack():                                                   │
+│ weapon.getType()  // . porque es referencia (alias)        │
+│                                                             │
+│ VENTAJAS:                                                   │
+│ ✅ Siempre tiene arma (no puede ser nullptr)                │
+│ ✅ No necesita validación                                   │
+│ ✅ Acceso directo (.)                                       │
+│ ❌ Debe tener arma en construcción                          │
+│ ❌ No puede cambiar de arma                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ HUMANB - PUNTERO AL ARMA                                    │
+├─────────────────────────────────────────────────────────────┤
+│ class HumanB {                                              │
+│   private:                                                  │
+│     std::string name;                                       │
+│     Weapon* weapon;  // ⭐ PUNTERO                           │
+│ };                                                          │
+│                                                             │
+│ Constructor:                                                │
+│ HumanB::HumanB(std::string name)                            │
+│   : name(name), weapon(nullptr)                             │
+│ {                                                           │
+│   // Se inicializa sin arma                                 │
+│ }                                                           │
+│                                                             │
+│ setWeapon():                                                │
+│ void HumanB::setWeapon(Weapon& weapon)                      │
+│ {                                                           │
+│   this->weapon = &weapon;  // Asigna puntero               │
+│ }                                                           │
+│                                                             │
+│ attack():                                                   │
+│ if (this->weapon)  // Validación necesaria                  │
+│   weapon->getType()  // -> porque es puntero               │
+│                                                             │
+│ VENTAJAS:                                                   │
+│ ✅ Flexible: puede no tener arma inicialmente               │
+│ ✅ Puede cambiar de arma con setWeapon()                    │
+│ ✅ Usa puntero nullptr como "sin arma"                      │
+│ ❌ Necesita validación (if weapon)                          │
+│ ❌ Acceso con flecha (->)                                   │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 1: HumanA con REFERENCIA                               │
+├─────────────────────────────────────────────────────────────┤
+│ 1.1 → Weapon club = Weapon("crude spiked club");            │
+│       Se crea un arma en STACK                              │
+│                                                             │
+│ 1.2 → HumanA bob("Bob", club);                              │
+│       Se crea Bob en STACK                                  │
+│       weapon (referencia) apunta a club                     │
+│       bob.weapon === club (son el MISMO objeto)             │
+│                                                             │
+│ 1.3 → bob.attack();                                         │
+│       Output: Bob attacks with their crude spiked club     │
+│                                                             │
+│ 1.4 → club.setType("some other type of club");              │
+│       Cambiamos el arma original                            │
+│       bob.weapon también ve el cambio (es referencia)      │
+│                                                             │
+│ 1.5 → bob.attack();                                         │
+│       Output: Bob attacks with their some other type...    │
+│       ✅ El cambio se refleja automáticamente               │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 2: HumanB con PUNTERO                                  │
+├─────────────────────────────────────────────────────────────┤
+│ 2.1 → Weapon club = Weapon("crude spiked club");            │
+│       Se crea un arma en STACK                              │
+│                                                             │
+│ 2.2 → HumanB jim("Jim");                                    │
+│       Se crea Jim en STACK                                  │
+│       weapon (puntero) = nullptr                            │
+│       Jim NO tiene arma (aún)                               │
+│                                                             │
+│ 2.3 → jim.attack();  // Sin arma                            │
+│       Output: Jim has no weapon!                            │
+│       ✅ Validación: if (weapon) previene error             │
+│                                                             │
+│ 2.4 → jim.setWeapon(club);                                  │
+│       jim.weapon = &club (puntero al arma)                  │
+│       jim.weapon != club (es dirección, no alias)           │
+│                                                             │
+│ 2.5 → jim.attack();                                         │
+│       Output: Jim attacks with their crude spiked club     │
+│                                                             │
+│ 2.6 → club.setType("some other type of club");              │
+│       Cambiamos el arma original                            │
+│       jim.weapon apunta al mismo objeto (puntero)           │
+│                                                             │
+│ 2.7 → jim.attack();                                         │
+│       Output: Jim attacks with their some other type...    │
+│       ✅ El cambio se refleja automáticamente               │
+└─────────────────────────────────────────────────────────────┘
+
+COMPARACIÓN: Referencia (HumanA) vs Puntero (HumanB)
+
+┌──────────────────────────────────────────────────────────────┐
+│  ASPECTO                 │  REFERENCIA (A)  │  PUNTERO (B)   │
+├──────────────────────────────────────────────────────────────┤
+│  Inicialización requerida│  Sí ✅           │  No ✅         │
+│  Almacena                │  Alias           │  Dirección     │
+│  Acceso                  │  .               │  ->            │
+│  Puede ser nullptr       │  No              │  Sí            │
+│  Necesita validación     │  No              │  Sí            │
+│  Puede cambiar target    │  No              │  Sí            │
+│  Seguridad               │  Más seguro      │  Menos seguro  │
+│  Flexibilidad            │  Menos flexible  │  Más flexible  │
+│  Cambios se reflejan     │  Sí              │  Sí            │
+│  Caso de uso             │  Obligatorio     │  Opcional      │
+└──────────────────────────────────────────────────────────────┘
+
+DIAGRAMA: Estructura en memoria
+
+HumanA (REFERENCIA):
+┌──────────────┐
+│ HumanA bob   │
+├──────────────┤
+│ name: "Bob"  │
+│ weapon: ─────┼───────────────────┐
+└──────────────┘                   │
+                                   │
+                    ┌──────────────┴──────────────┐
+                    │  Weapon club                │
+                    ├─────────────────────────────┤
+                    │ type: "crude spiked club"  │
+                    └────────────┬────────────────┘
+                                 │
+                    (bob.weapon apunta directo a club)
+
+
+HumanB (PUNTERO):
+┌──────────────┐         ┌──────────────┐
+│ HumanB jim   │         │ Weapon club  │
+├──────────────┤         ├──────────────┤
+│ name: "Jim"  │         │ type: "..."  │
+│ weapon: ─────┼────────→│              │
+└──────────────┘         └──────────────┘
+
+(jim.weapon es la DIRECCIÓN de club, no club mismo)
+
+CÓDIGO CLAVE:
+
+Referencia en HumanA:
+  Weapon& weapon;            // Declaración
+  weapon.getType()           // Uso (sin *)
+  std::cout << weapon;       // Directo
+
+Puntero en HumanB:
+  Weapon* weapon;            // Declaración
+  weapon->getType()          // Uso (con ->)
+  if (weapon) { ... }        // Validación necesaria
+
+REGLA: ¿Cuándo usar qué?
+
+REFERENCIA (HumanA):  Cuando SIEMPRE tienes el objeto
+PUNTERO (HumanB):     Cuando el objeto es OPCIONAL o DINÁMICO
+
+ex04
+
+Explicación de ex04
+ex04 enseña manipulación de archivos usando solo std::string y streams de C++.
+
+¿Qué hace?
+Lee un archivo, reemplaza todas las ocurrencias de s1 con s2, y crea un nuevo archivo 
+con el nombre `filename.replace` conteniendo el resultado.
+
+Restricciones importantes:
+❌ NO se puede usar std::string::replace()
+❌ NO se puede usar funciones C de archivo (fopen, fread, etc)
+✅ SÍ se pueden usar streams (ifstream, ofstream)
+✅ SÍ se pueden usar métodos std::string (find, substr, etc)
+
+Conceptos principales:
+• std::ifstream: lectura de archivos
+• std::ofstream: escritura en archivos
+• std::string::find(): buscar posición de substring
+• std::string::substr(): extraer substrings
+• Concatenación de strings para construir resultado
+
+┌─────────────────────────────────────────────────────────────┐
+│ ESTRUCTURA DEL PROYECTO                                     │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ exec.hpp:                                                   │
+│ • Declara función replaceInFile(filename, s1, s2)           │
+│                                                             │
+│ exec.cpp:                                                   │
+│ • Implementa la lógica de lectura, búsqueda y reemplazo     │
+│                                                             │
+│ main.cpp:                                                   │
+│ • Punto de entrada                                          │
+│ • Valida argumentos (debe haber exactamente 3)              │
+│ • Llama replaceInFile()                                     │
+│                                                             │
+│ Makefile:                                                   │
+│ • Compila con c++ y flags -Wall -Wextra -Werror -std=c++98 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 1: Validación de argumentos (main.cpp)                 │
+├─────────────────────────────────────────────────────────────┤
+│ 1.1 → Verificar: argc == 4                                  │
+│       Si no: mostrar error y usage                          │
+│       El programa requiere:                                 │
+│       • argv[1] = nombre del archivo (filename)             │
+│       • argv[2] = string a buscar (s1)                      │
+│       • argv[3] = string de reemplazo (s2)                  │
+│                                                             │
+│ 1.2 → Convertir argv[] a std::string                        │
+│       std::string filename = argv[1];                       │
+│       std::string s1 = argv[2];                             │
+│       std::string s2 = argv[3];                             │
+│                                                             │
+│ 1.3 → Llamar replaceInFile(filename, s1, s2)                │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 2: Lectura del archivo (exec.cpp)                      │
+├─────────────────────────────────────────────────────────────┤
+│ 2.1 → std::ifstream inputFile(filename.c_str());            │
+│       Abre el archivo para lectura                          │
+│       .c_str() convierte std::string a const char*          │
+│                                                             │
+│ 2.2 → Validar: if (!inputFile.is_open())                    │
+│       Si falla: mostrar error y retornar -1                 │
+│                                                             │
+│ 2.3 → Leer línea por línea:                                 │
+│       while (std::getline(inputFile, line))                 │
+│       {                                                     │
+│         content += line;                                    │
+│         content += "\n";  // getline() remover \n           │
+│       }                                                     │
+│                                                             │
+│ 2.4 → Cerrar: inputFile.close();                            │
+│                                                             │
+│ 2.5 → Remover el último \n (si existe)                      │
+│       Porque el archivo original no tenía \n final          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 3: Búsqueda y reemplazo (el núcleo)                    │
+├─────────────────────────────────────────────────────────────┤
+│ 3.1 → Validar que s1 no esté vacío                          │
+│       if (s1.empty()) { error }                             │
+│       Evita bucle infinito si s1 = ""                       │
+│                                                             │
+│ 3.2 → Inicializar variables:                                │
+│       std::string result = "";                              │
+│       size_t pos = 0;                                       │
+│       size_t found;                                         │
+│                                                             │
+│ 3.3 → ALGORITMO DE BÚSQUEDA Y REEMPLAZO:                    │
+│                                                             │
+│       while ((found = content.find(s1, pos)) !=             │
+│              std::string::npos)                             │
+│       {                                                     │
+│         // 3.3.1: Encontró una ocurrencia en posición       │
+│         //        'found'                                   │
+│         // Ejemplo: "hello world hello"                     │
+│         //          content.find("hello", 0) = 0            │
+│         //          content.find("hello", 6) = 12           │
+│                                                             │
+│         // 3.3.2: Añadir texto ANTES del match              │
+│         result += content.substr(pos, found - pos);         │
+│         //       pos = 0, found = 0                         │
+│         //       substr(0, 0) = ""                          │
+│         //       (cuando es el primer match)                │
+│                                                             │
+│         // 3.3.3: Añadir el REEMPLAZO                       │
+│         result += s2;                                       │
+│         //       "hello" → "hi"                             │
+│         //       result = "hi"                              │
+│                                                             │
+│         // 3.3.4: Mover pos DESPUÉS del match               │
+│         pos = found + s1.length();                          │
+│         //       pos = 0 + 5 = 5                            │
+│         //       siguiente búsqueda empezará en pos 5       │
+│       }                                                     │
+│                                                             │
+│ 3.4 → Después del loop:                                      │
+│       Añadir el resto del contenido (desde pos hasta fin)   │
+│       result += content.substr(pos);                        │
+│       //       "hello world hello" → "hi world hi"          │
+│                                                             │
+│ EJEMPLO VISUAL:                                             │
+│                                                             │
+│ Contenido: "foo bar foo baz foo"                            │
+│ Buscar: "foo"                                               │
+│ Reemplazar con: "XXX"                                       │
+│                                                             │
+│ Iteración 1:                                                │
+│   found = 0 (primer "foo")                                  │
+│   result += substr(0, 0) = ""                               │
+│   result += "XXX"                                           │
+│   pos = 0 + 3 = 3                                           │
+│   result = "XXX"                                            │
+│                                                             │
+│ Iteración 2:                                                │
+│   found = 8 (segundo "foo")                                 │
+│   result += substr(3, 8-3) = " bar "                        │
+│   result += "XXX"                                           │
+│   pos = 8 + 3 = 11                                          │
+│   result = "XXX bar XXX"                                    │
+│                                                             │
+│ Iteración 3:                                                │
+│   found = 16 (tercer "foo")                                 │
+│   result += substr(11, 16-11) = " baz "                     │
+│   result += "XXX"                                           │
+│   pos = 16 + 3 = 19                                         │
+│   result = "XXX bar XXX baz XXX"                            │
+│                                                             │
+│ Loop termina:                                               │
+│   result += substr(19) = ""                                 │
+│   RESULTADO FINAL: "XXX bar XXX baz XXX"                    │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 4: Escritura del archivo (exec.cpp)                    │
+├─────────────────────────────────────────────────────────────┤
+│ 4.1 → Crear nombre de salida:                               │
+│       std::string outputFilename = filename + ".replace";   │
+│       Ejemplo: "test.txt" → "test.txt.replace"              │
+│                                                             │
+│ 4.2 → std::ofstream outputFile(outputFilename.c_str());     │
+│       Abre archivo para escritura (lo crea si no existe)    │
+│                                                             │
+│ 4.3 → Validar: if (!outputFile.is_open())                   │
+│       Si falla: mostrar error y retornar -1                 │
+│                                                             │
+│ 4.4 → outputFile << result;                                 │
+│       Escribe el contenido reemplazado                      │
+│                                                             │
+│ 4.5 → outputFile.close();                                   │
+│       Cerrar el archivo                                     │
+│                                                             │
+│ 4.6 → Mostrar éxito y retornar 0                            │
+└─────────────────────────────────────────────────────────────┘
+
+EX04 - CASOS DE USO
+
+┌─────────────────────────────────────────────────────────────┐
+│ USO: ./sed_is_for_losers input.txt old new                  │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ Archivo: input.txt                                          │
+│ ┌─────────────────────────────────────┐                    │
+│ │ The quick brown fox                 │                    │
+│ │ jumps over the lazy dog             │                    │
+│ │ The quick fox                       │                    │
+│ └─────────────────────────────────────┘                    │
+│                                                             │
+│ Comando:                                                    │
+│ ./sed_is_for_losers input.txt "quick" "slow"               │
+│                                                             │
+│ Archivo generado: input.txt.replace                         │
+│ ┌─────────────────────────────────────┐                    │
+│ │ The slow brown fox                  │                    │
+│ │ jumps over the lazy dog             │                    │
+│ │ The slow fox                        │                    │
+│ └─────────────────────────────────────┘                    │
+│                                                             │
+│ Cambios:                                                    │
+│ • "quick" → "slow" (2 ocurrencias reemplazadas)             │
+│ • Otras palabras sin cambios                                │
+└─────────────────────────────────────────────────────────────┘
+
+MÉTODOS STD::STRING UTILIZADOS
+
+┌──────────────────────────────────────────────────────────────┐
+│ find(substring, pos)                                         │
+│ • Busca substring a partir de posición pos                   │
+│ • Retorna posición si encuentra, npos si no                  │
+│ • Ejemplo: "hello".find("ll") = 2                           │
+│                                                              │
+│ substr(pos, len)                                             │
+│ • Extrae substring desde pos de longitud len                │
+│ • Si omite len, extrae hasta el final                        │
+│ • Ejemplo: "hello".substr(1, 3) = "ell"                     │
+│                                                              │
+│ length() / size()                                            │
+│ • Retorna la longitud del string                             │
+│ • Ejemplo: "hello".length() = 5                             │
+│                                                              │
+│ empty()                                                       │
+│ • Retorna true si el string está vacío                       │
+│ • Ejemplo: "".empty() = true                                │
+│                                                              │
+│ c_str()                                                       │
+│ • Convierte std::string a const char*                        │
+│ • Necesario para ifstream/ofstream en C++98                 │
+│ • Ejemplo: "hello".c_str()                                  │
+└──────────────────────────────────────────────────────────────┘
+
+MANEJO DE ERRORES
+
+┌─────────────────────────────────────────────────────────────┐
+│ Error 1: Número incorrecto de argumentos                    │
+│ Input: ./sed_is_for_losers file.txt                         │
+│ Output: Error: Invalid number of arguments                  │
+│         Usage: ./sed_is_for_losers <filename> <s1> <s2>    │
+│                                                             │
+│ Error 2: Archivo de entrada no existe                       │
+│ Input: ./sed_is_for_losers noexist.txt old new              │
+│ Output: Error: Cannot open file 'noexist.txt'               │
+│                                                             │
+│ Error 3: s1 está vacío                                      │
+│ Input: ./sed_is_for_losers file.txt "" new                  │
+│ Output: Error: s1 (search string) cannot be empty           │
+│                                                             │
+│ Error 4: No se puede crear el archivo de salida             │
+│ Output: Error: Cannot create file 'filename.replace'        │
+│                                                             │
+│ ✅ Éxito:                                                    │
+│ Output: File 'input.txt.replace' created successfully.      │
+└─────────────────────────────────────────────────────────────┘
+
+COMPILACIÓN Y USO
+
+┌─────────────────────────────────────────────────────────────┐
+│ Compilar:                                                   │
+│ $ make                                                      │
+│ o                                                           │
+│ $ c++ -Wall -Wextra -Werror -std=c++98 -o sed_is_for_losers \  │
+│   main.cpp exec.cpp                                         │
+│                                                             │
+│ Limpiar:                                                    │
+│ $ make clean    # Borra archivos .o                         │
+│ $ make fclean   # Borra .o y ejecutable                     │
+│ $ make re       # Recompila desde cero                      │
+│                                                             │
+│ Usar:                                                       │
+│ $ ./sed_is_for_losers input.txt "search" "replace"          │
+│ $ ./sed_is_for_losers file.txt "foo" "bar"                  │
+│ $ ./sed_is_for_losers data.txt "old" "new"                  │
+└─────────────────────────────────────────────────────────────┘
+
+PUNTOS CLAVE DEL EJERCICIO
+
+✅ No usa std::string::replace() - búsqueda manual
+✅ No usa funciones C (fopen, fread) - usa streams C++
+✅ Maneja múltiples ocurrencias (encuentra todos los matches)
+✅ Preserva el contenido exacto del archivo
+✅ Validación de errores (archivo no existe, s1 vacío, etc)
+✅ Retorna 0 en éxito, -1 en error
+✅ Crea archivo .replace independientemente
+
+ex05
+
+Explicación de ex05
+ex05 enseña a usar PUNTEROS A FUNCIONES MIEMBRO (pointers to member functions).
+
+¿Qué hace?
+Crea una clase Harl que automatiza quejas pre-grabadas según el nivel, usando punteros 
+a funciones miembro para llamar al método correcto sin usar if/else if/else.
+
+Concepto clave:
+El ejercicio REQUIERE usar punteros a funciones miembro. No es sugerencia.
+Esto demuestra un patrón elegante que reemplaza largo árboles de condicionales.
+
+Conceptos principales:
+• Punteros a funciones miembro: tipo (Clase::*pointer)()
+• Sintaxis typedef para simplificar declaraciones
+• Mapeo de strings a funciones usando arrays
+• Llamada a funciones miembro a través de punteros: (this->*pointer)()
+
+┌─────────────────────────────────────────────────────────────┐
+│ ESTRUCTURA DE LA CLASE HARL                                 │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ class Harl {                                                │
+│   private:                                                  │
+│     void debug(void);     // Método privado                 │
+│     void info(void);      //       privado                  │
+│     void warning(void);   //       privado                  │
+│     void error(void);     //       privado                  │
+│                                                             │
+│   public:                                                   │
+│     Harl(void);                                             │
+│     ~Harl(void);                                            │
+│     void complain(std::string level);  // MÉTODO PÚBLICO    │
+│ };                                                          │
+│                                                             │
+│ Los 4 métodos privados contienen mensajes fijos.            │
+│ El método público "complain" es el dispatcher.              │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PUNTEROS A FUNCIONES MIEMBRO - CONCEPTOS                    │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ DECLARACIÓN:                                                │
+│ void (Harl::*pointerName)(void);                            │
+│       ↑           ↑        ↑    ↑                            │
+│   tipo retorno  clase   nombre  parámetros                  │
+│                                                             │
+│ Desglose de la sintaxis:                                    │
+│ • std::string myFunction(int x) → std::string (*ptr)(int)   │
+│ • void Harl::debug(void) → void (Harl::*ptr)(void)          │
+│                                                             │
+│ TYPEDEF para simplificar:                                   │
+│ typedef void (Harl::*HarlMethodPtr)(void);                  │
+│ → Ahora puedo usar: HarlMethodPtr ptr;                      │
+│                                                             │
+│ ASIGNACIÓN:                                                 │
+│ HarlMethodPtr methodPtr = &Harl::debug;                     │
+│                ↓                   ↓                        │
+│     variable puntero     función a la que apunta            │
+│                                                             │
+│ LLAMADA:                                                    │
+│ (this->*methodPtr)();                                       │
+│  ↑      ↑   ↑       ↑                                        │
+│ objeto  op  puntero  call                                   │
+│                                                             │
+│ Ejemplo de ejecución:                                       │
+│ methodPtr = &Harl::debug;                                   │
+│ (this->*methodPtr)();     // Llama this->debug()            │
+│                                                             │
+│ methodPtr = &Harl::error;                                   │
+│ (this->*methodPtr)();     // Llama this->error()            │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ MAPEO: Strings a Funciones Miembro                          │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ El truco: usar un ARRAY de STRUCTS que mapeen              │
+│ niveles (strings) a punteros de funciones                   │
+│                                                             │
+│ struct HarlLevel {                                          │
+│   std::string level;           // "DEBUG", "INFO", etc      │
+│   HarlMethodPtr method;        // puntero a función         │
+│ };                                                          │
+│                                                             │
+│ HarlLevel levels[4] = {                                     │
+│   { "DEBUG",   &Harl::debug },                              │
+│   { "INFO",    &Harl::info },                               │
+│   { "WARNING", &Harl::warning },                            │
+│   { "ERROR",   &Harl::error }                               │
+│ };                                                          │
+│                                                             │
+│ VENTAJA:                                                    │
+│ ✅ No hay if/else if/else                                   │
+│ ✅ Fácil agregar nuevos niveles                             │
+│ ✅ Código limpio y elegante                                 │
+│ ✅ Patrón escalable                                         │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 1: Métodos privados                                    │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ void Harl::debug(void)                                      │
+│ {                                                           │
+│   std::cout << "[ DEBUG ]" << std::endl;                    │
+│   std::cout << "I love having extra bacon..." << std::endl; │
+│ }                                                           │
+│                                                             │
+│ void Harl::info(void)                                       │
+│ {                                                           │
+│   std::cout << "[ INFO ]" << std::endl;                     │
+│   std::cout << "I cannot believe..." << std::endl;          │
+│ }                                                           │
+│                                                             │
+│ void Harl::warning(void)                                    │
+│ {                                                           │
+│   std::cout << "[ WARNING ]" << std::endl;                  │
+│   std::cout << "I think I deserve..." << std::endl;         │
+│ }                                                           │
+│                                                             │
+│ void Harl::error(void)                                      │
+│ {                                                           │
+│   std::cout << "[ ERROR ]" << std::endl;                    │
+│   std::cout << "This is unacceptable..." << std::endl;      │
+│ }                                                           │
+│                                                             │
+│ Cada método contiene el mensaje de queja para su nivel      │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 2: Método dispatcher (complain)                        │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ void Harl::complain(std::string level)                      │
+│ {                                                           │
+│   // 2.1: Definir typedef                                   │
+│   typedef void (Harl::*HarlMethodPtr)(void);                │
+│                                                             │
+│   // 2.2: Definir estructura para mapeo                     │
+│   struct HarlLevel { ... };                                 │
+│                                                             │
+│   // 2.3: Crear array de mapeos                             │
+│   HarlLevel levels[4] = {                                   │
+│     { "DEBUG",   &Harl::debug },                            │
+│     { "INFO",    &Harl::info },                             │
+│     { "WARNING", &Harl::warning },                          │
+│     { "ERROR",   &Harl::error }                             │
+│   };                                                        │
+│                                                             │
+│   // 2.4: Buscar el nivel en el array                       │
+│   for (int i = 0; i < 4; i++)                              │
+│   {                                                         │
+│     if (levels[i].level == level)                           │
+│     {                                                       │
+│       // 2.5: LLAMAR LA FUNCIÓN MIEMBRO VÍA PUNTERO         │
+│       (this->*levels[i].method)();                          │
+│       return;                                               │
+│     }                                                       │
+│   }                                                         │
+│                                                             │
+│   // 2.6: Si no encuentra el nivel                          │
+│   std::cout << "[ UNKNOWN ]" << std::endl;                  │
+│   std::cout << "Harl received: " << level << std::endl;     │
+│ }                                                           │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PASO 3: Uso en main()                                       │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ Harl harl;                                                  │
+│                                                             │
+│ harl.complain("DEBUG");                                     │
+│ Output:                                                     │
+│   [ DEBUG ]                                                 │
+│   I love having extra bacon...                              │
+│                                                             │
+│ harl.complain("ERROR");                                     │
+│ Output:                                                     │
+│   [ ERROR ]                                                 │
+│   This is unacceptable!...                                  │
+│                                                             │
+│ harl.complain("INVALID");                                   │
+│ Output:                                                     │
+│   [ UNKNOWN ]                                               │
+│   Harl received an unknown level: INVALID                   │
+└─────────────────────────────────────────────────────────────┘
+
+EJEMPLO DE EJECUCIÓN
+
+┌─────────────────────────────────────────────────────────────┐
+│ Input: harl.complain("INFO")                                │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ 1. buscar "INFO" en levels[4]                               │
+│ 2. encontrado en levels[1]                                  │
+│ 3. levels[1].method = &Harl::info                           │
+│ 4. (this->*levels[1].method)()                              │
+│    ↓                                                        │
+│    Llama this->info()                                       │
+│    ↓                                                        │
+│    std::cout << "[ INFO ]" << std::endl;                    │
+│    std::cout << "I cannot believe..." << std::endl;         │
+│                                                             │
+│ Output:                                                     │
+│   [ INFO ]                                                  │
+│   I cannot believe adding extra bacon costs more money.     │
+│   You didn't put enough bacon in my burger!                 │
+│   If you did, I wouldn't be asking for more!                │
+└─────────────────────────────────────────────────────────────┘
+
+COMPARACIÓN: if/else vs Punteros a Funciones Miembro
+
+┌─────────────────────────────────────────────────────────────┐
+│ ENFOQUE CON if/else (MAL - no permitido):                  │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ void Harl::complain(std::string level)                      │
+│ {                                                           │
+│   if (level == "DEBUG")       debug();                      │
+│   else if (level == "INFO")   info();                       │
+│   else if (level == "WARNING") warning();                   │
+│   else if (level == "ERROR")  error();                      │
+│   else                        std::cout << "UNKNOWN";       │
+│ }                                                           │
+│                                                             │
+│ Problemas:                                                  │
+│ ❌ "Bosque de if/else" - difícil de leer                    │
+│ ❌ No escala bien (13 niveles = 12 else if)                 │
+│ ❌ No cumple el requisito del ejercicio                     │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ ENFOQUE CON PUNTEROS A FUNCIONES MIEMBRO (BUENO):         │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│ void Harl::complain(std::string level)                      │
+│ {                                                           │
+│   typedef void (Harl::*HarlMethodPtr)(void);                │
+│   struct HarlLevel { std::string level; HarlMethodPtr m; }; │
+│                                                             │
+│   HarlLevel levels[4] = {                                   │
+│     { "DEBUG",   &Harl::debug },                            │
+│     { "INFO",    &Harl::info },                             │
+│     { "WARNING", &Harl::warning },                          │
+│     { "ERROR",   &Harl::error }                             │
+│   };                                                        │
+│                                                             │
+│   for (int i = 0; i < 4; i++)                              │
+│     if (levels[i].level == level)                           │
+│     {                                                       │
+│       (this->*levels[i].method)();                          │
+│       return;                                               │
+│     }                                                       │
+│ }                                                           │
+│                                                             │
+│ Ventajas:                                                   │
+│ ✅ Código limpio y elegante                                 │
+│ ✅ Escala bien (nuevos niveles = agregar a array)           │
+│ ✅ Patrón profesional y poderoso                            │
+│ ✅ Cumple el requisito del ejercicio                        │
+└─────────────────────────────────────────────────────────────┘
+
+SINTAXIS CLAVE
+
+┌─────────────────────────────────────────────────────────────┐
+│ DECLARACIÓN DE PUNTERO A FUNCIÓN MIEMBRO:                  │
+│                                                             │
+│ tipo (Clase::*nombre)(parámetros);                          │
+│                                                             │
+│ Ejemplos:                                                   │
+│ void (Harl::*ptr1)(void);                                   │
+│ int (MyClass::*ptr2)(std::string);                          │
+│ bool (Foo::*ptr3)(int, double);                             │
+│                                                             │
+│ TYPEDEF (simplifica):                                       │
+│                                                             │
+│ typedef void (Harl::*HarlMethodPtr)(void);                  │
+│ HarlMethodPtr ptr = &Harl::debug;                           │
+│                                                             │
+│ ASIGNACIÓN:                                                 │
+│                                                             │
+│ ptr = &Harl::debug;     ✅ Correcto                          │
+│ ptr = &Harl::info;      ✅ Correcto                          │
+│ ptr = Harl::debug;      ❌ Error: falta &                    │
+│ ptr = debug;            ❌ Error: falta scope                │
+│                                                             │
+│ INVOCACIÓN:                                                 │
+│                                                             │
+│ (this->*ptr)();         ✅ Correcto                          │
+│ (*this.*ptr)();         ✅ También válido                    │
+│ this->*ptr();           ❌ Error: falta paréntesis           │
+│ ptr();                  ❌ Error: no es función global       │
+└─────────────────────────────────────────────────────────────┘
+
+PUNTOS CLAVE
+
+✅ El ejercicio REQUIERE punteros a funciones miembro
+✅ No puede usar forest de if/else if/else
+✅ Los 4 métodos privados contienen mensajes específicos
+✅ El método público dispatcher usa punteros para llamar
+✅ Patrón escalable y elegante
+✅ Fundamental para patrones avanzados en C++
